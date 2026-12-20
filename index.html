@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nullroot</title>
+<style>
+:root{
+  --desk:#0f1114;
+  --win:#1e1e1e;
+  --chrome:#252526;
+  --mchrome:#2d2d30;
+  --border:#3c3c3c;
+  --border-soft:#2d2d30;
+  --text:#cccccc;
+  --bright:#f0f0f0;
+  --muted:#9a9a9a;
+  --dim:#6e6e6e;
+  --accent:#0078d4;
+  --accent-hi:#1a8ae0;
+  --sel:#094771;
+  --row-hover:#2a2d2e;
+  --green:#4ec9b0;
+  --amber:#d7ba7d;
+  --red:#f14c4c;
+  --key:#9cdcfe;
+  --mono:Consolas,"Cascadia Mono","Courier New",monospace;
+  --ui:"Segoe UI",system-ui,Tahoma,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--desk);color:var(--text);font-family:var(--ui);font-size:12px;line-height:1.4;
+  -webkit-font-smoothing:antialiased;display:flex;overflow:hidden;
+}
+button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:none;cursor:default}
+input{font-family:inherit}
+svg{display:block}
+::selection{background:#264f78;color:#fff}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:#1e1e1e}
+::-webkit-scrollbar-thumb{background:#424242}
+::-webkit-scrollbar-thumb:hover{background:#4f4f4f}
+::-webkit-scrollbar-corner{background:#1e1e1e}
+
+/* window */
+.win{
+  width:min(1340px,calc(100vw - 24px));height:calc(100vh - 24px);margin:auto;
+  background:var(--win);border:1px solid #454545;border-radius:8px;overflow:hidden;
+  display:flex;flex-direction:column;box-shadow:0 20px 70px rgba(0,0,0,.65);
+}
+.win.maxed{width:100vw;height:100vh;margin:0;border:none;border-radius:0}
+.win.min{height:30px;margin-top:auto;margin-bottom:0;border-radius:8px 8px 0 0}
+.win.min .menubar,.win.min .workspace,.win.min .console,.win.min .statusbar{display:none}
+
+/* title bar */
+.titlebar{height:30px;background:var(--mchrome);display:flex;align-items:center;flex-shrink:0;user-select:none;padding-left:8px;gap:8px}
+.tb-ico{width:16px;height:16px;flex-shrink:0}
+.tb-name{font-size:12px;color:#e6e6e6}
+.tb-ver{font-size:10.5px;color:#8a8a8a;font-family:var(--mono)}
+.tb-sep{width:1px;height:12px;background:#4a4a4a}
+.tb-doc{font-size:11.5px;color:#9a9a9a}
+.tb-right{margin-left:auto;display:flex;align-items:center;height:100%}
+.tb-user{font-size:11px;color:#9a9a9a;margin-right:10px}
+.wbtn{width:44px;height:30px;display:grid;place-items:center;color:#cccccc;flex-shrink:0}
+.wbtn svg{width:10px;height:10px}
+.wbtn:hover{background:rgba(255,255,255,.09);color:#fff}
+.wbtn.close:hover{background:#e81123;color:#fff}
+
+/* menu */
+.menubar{height:25px;background:var(--mchrome);border-top:1px solid #3a3a3d;border-bottom:1px solid #1b1b1c;display:flex;align-items:stretch;flex-shrink:0;user-select:none;padding-left:2px}
+.menu{position:relative}
+.menu-btn{height:100%;padding:0 10px;font-size:12px;color:#cccccc}
+.menu-btn:hover,.menu.open .menu-btn{background:#3e3e42}
+.dd{display:none;position:absolute;top:25px;left:0;min-width:196px;background:#252526;border:1px solid #464646;box-shadow:0 6px 18px rgba(0,0,0,.55);z-index:50;padding:3px 0}
+.menu.open .dd{display:block}
+.dd button{display:flex;width:100%;align-items:center;gap:14px;padding:4px 12px;font-size:12px;color:#cccccc;text-align:left;white-space:nowrap}
+.dd button:hover{background:var(--sel);color:#fff}
+.dd button span{margin-left:auto;font-size:10.5px;color:#7a7a7a;font-family:var(--mono)}
+.dd button:hover span{color:#b8d4ea}
+.dd .sep{height:1px;background:#3c3c3c;margin:4px 0}
+
+/* workspace */
+.workspace{flex:1;display:grid;grid-template-columns:172px minmax(0,1fr) 280px;min-height:0}
+
+/* sidebar */
+.sidebar{background:var(--chrome);border-right:1px solid #333;display:flex;flex-direction:column;min-height:0;min-width:0}
+.pane-head{height:24px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:#8a8a8a;border-bottom:1px solid #333;flex-shrink:0;text-transform:uppercase}
+.pane-head span{color:#6e6e6e}
+.search{display:block;margin:6px 8px 4px;width:calc(100% - 16px);background:#3c3c3c;border:1px solid #3c3c3c;color:#e0e0e0;font-size:12px;padding:3px 6px;border-radius:2px;outline:none}
+.search:focus{border-color:var(--accent)}
+.search::placeholder{color:#8a8a8a}
+.games{flex:1;overflow-y:auto;min-height:0;padding:2px 0}
+.game{display:flex;align-items:center;gap:7px;width:100%;padding:4px 8px 4px 6px;font-size:12px;color:#c8c8c8;border-left:2px solid transparent;text-align:left;white-space:nowrap}
+.game:hover{background:#2a2d2e}
+.game.on{background:var(--sel);color:#fff}
+.game .gi{width:16px;height:16px;flex-shrink:0;display:grid;place-items:center;color:var(--g);opacity:.9}
+.game .gi svg{width:14px;height:14px}
+.game .gn{overflow:hidden;text-overflow:ellipsis}
+.game .gc{margin-left:auto;font-family:var(--mono);font-size:10px;color:#8a8a8a}
+.game.on .gc{color:#cfe3f5}
+.side-foot{border-top:1px solid #333;padding:6px 8px;display:flex;flex-direction:column;gap:2px;font-size:11px;color:#9a9a9a;flex-shrink:0}
+.kv{display:flex;justify-content:space-between;gap:8px}
+.kv b{font-family:var(--mono);font-size:11px;font-weight:400;color:#d0d0d0}
+.kv b.ok{color:var(--green)}
+
+/* list */
+.list-pane{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--win)}
+.list-head{height:24px;display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--chrome);border-bottom:1px solid #333;flex-shrink:0}
+.list-head b{font-size:12px;font-weight:600;color:#e8e8e8}
+.list-head .sub{font-size:11px;color:#8a8a8a}
+.list-head .spacer{flex:1}
+.list-head .hint{font-family:var(--mono);font-size:10px;color:#6e6e6e}
+.thead,.row{display:grid;grid-template-columns:minmax(0,1fr) 62px 92px 16px;gap:8px;align-items:center}
+.thead{padding:4px 10px;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#7a7a7a;border-bottom:1px solid var(--border-soft);flex-shrink:0}
+.rows{flex:1;overflow-y:auto;min-height:0}
+.row{padding:6px 10px;border-bottom:1px solid #262626;min-height:46px;cursor:default;user-select:none}
+.row:hover{background:var(--row-hover)}
+.row.on{background:var(--sel)}
+.r-name{display:flex;gap:8px;align-items:flex-start;min-width:0}
+.r-ico{width:16px;height:16px;flex-shrink:0;margin-top:2px;color:var(--g)}
+.r-ico svg{width:15px;height:15px}
+.r-txt{min-width:0}
+.r-vendor{font-size:12.5px;font-weight:600;color:#e8e8e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-desc{font-size:11px;color:#8a8a8a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.r-tier{font-size:11px;color:#b8b8b8}
+.r-auth{font-family:var(--mono);font-size:9.5px;letter-spacing:.02em;color:#9a9a9a;white-space:nowrap}
+.row.on .r-desc,.row.on .r-tier,.row.on .r-auth{color:#cfe3f5}
+.row.on .r-vendor{color:#fff}
+.r-dot{display:grid;place-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
+.dot.warn{background:var(--amber)}
+.empty-list{padding:24px 12px;color:#6e6e6e;font-size:11.5px;text-align:center}
+
+/* generator pane */
+.gen-pane{background:var(--chrome);border-left:1px solid #333;display:flex;flex-direction:column;min-height:0;min-width:0}
+.ptabs{display:flex;background:var(--win);border-bottom:1px solid #333;height:27px;flex-shrink:0}
+.ptab{padding:0 12px;font-size:11.5px;color:#969696;border-top:2px solid transparent;border-right:1px solid transparent;border-left:1px solid transparent;display:flex;align-items:center;gap:5px}
+.ptab:hover{color:#ddd}
+.ptab.on{color:#fff;background:var(--chrome);border-top-color:var(--accent);border-left-color:#333;border-right-color:#333}
+.ptab .n{font-family:var(--mono);font-size:10px;color:#8a8a8a}
+.gen-body{padding:10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;flex:1}
+.frow{display:flex;flex-direction:column;gap:2px}
+.flabel{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#8a8a8a}
+.fval{background:var(--win);border:1px solid #383838;border-radius:2px;padding:4px 7px;font-size:12px;color:#e0e0e0;min-height:25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fval.mono{font-family:var(--mono);font-size:11px;color:var(--key);letter-spacing:.02em}
+.hwidrow{display:flex;gap:4px}
+.hwidrow .fval{flex:1;min-width:0}
+.outbox{background:var(--win);border:1px solid var(--border);border-radius:2px;padding:9px 10px;min-height:84px;display:flex;flex-direction:column;gap:7px;justify-content:center;flex-shrink:0}
+.out-empty{font-size:11.5px;color:#6e6e6e;text-align:center;font-style:italic}
+.out-row{display:flex;flex-direction:column;gap:1px;min-width:0}
+.out-k{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;color:#7a7a7a}
+.out-v{font-family:var(--mono);font-size:13px;color:var(--key);line-height:1.5;word-break:break-all}
+.btnrow{display:flex;gap:6px;flex-shrink:0}
+.btn{height:27px;padding:0 12px;background:#3a3d41;border:1px solid #4a4d51;border-radius:2px;color:#e0e0e0;font-size:12px;white-space:nowrap}
+.btn:hover{background:#45494e}
+.btn:active{background:#2f3235}
+.btn.primary{flex:1;background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-hi)}
+.btn:disabled{opacity:.45}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#8a8a8a;border-top:1px solid #333;padding-top:6px}
+.meta b{font-family:var(--mono);font-size:10.5px;font-weight:400;color:#cfcfcf}
+.vault-body{padding:6px;display:flex;flex-direction:column;gap:5px;overflow-y:auto;min-height:0;flex:1}
+.vitem{border:1px solid #383838;background:var(--win);border-radius:2px;padding:6px 8px}
+.vtop{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#e0e0e0}
+.vtop .vk{margin-left:auto;font-family:var(--mono);font-size:9px;color:#7a7a7a}
+.vsec{font-family:var(--mono);font-size:10.5px;color:var(--key);margin-top:3px;word-break:break-all;line-height:1.5}
+.vacts{display:flex;gap:4px;margin-top:5px}
+.tiny{height:20px;padding:0 7px;font-size:10.5px;background:#333;border:1px solid #454545;border-radius:2px;color:#cccccc}
+.tiny:hover{background:#3f3f3f}
+.tiny.danger:hover{background:#5a1d1d;border-color:#7a2a2a}
+.vempty{padding:28px 12px;text-align:center;font-size:11.5px;color:#6e6e6e;line-height:1.7}
+
+/* console */
+.console{border-top:1px solid #333;background:var(--win);display:flex;flex-direction:column;height:116px;flex-shrink:0}
+.console.collapsed{height:24px}
+.console.collapsed .log{display:none}
+.con-head{height:24px;display:flex;align-items:center;gap:8px;padding:0 8px;background:var(--chrome);border-bottom:1px solid #333;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:#8a8a8a;flex-shrink:0;user-select:none}
+.con-head b{font-weight:400;color:#c0c0c0}
+.con-head .spacer{flex:1}
+.con-head .cbtn{padding:0 6px;height:18px;font-family:var(--mono);font-size:9.5px;color:#8a8a8a;letter-spacing:.06em;border:1px solid transparent;border-radius:2px}
+.con-head .cbtn:hover{color:#ddd;background:#333;border-color:#454545}
+.log{flex:1;overflow-y:auto;padding:3px 8px;font-family:var(--mono);font-size:11px;line-height:1.6;color:#bdbdbd;min-height:0}
+.log div{white-space:pre-wrap;word-break:break-word}
+.log .t{color:#6a6a6a}
+.log .ok{color:var(--green)}
+.log .warn{color:var(--amber)}
+.log .key{color:var(--key)}
+.log .dim{color:#8a8a8a}
+
+/* status bar */
+.statusbar{height:22px;background:var(--accent);color:#fff;display:flex;align-items:center;gap:14px;padding:0 10px;font-size:11px;flex-shrink:0;user-select:none}
+.statusbar .spacer{flex:1}
+.statusbar span{white-space:nowrap}
+
+/* dialog */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;place-items:center;z-index:100;padding:16px}
+.backdrop.on{display:grid}
+.dlg{width:min(640px,100%);max-height:86vh;background:var(--chrome);border:1px solid #4a4a4a;border-radius:6px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 70px rgba(0,0,0,.7)}
+.dlg-bar{height:30px;background:var(--mchrome);display:flex;align-items:center;padding-left:10px;flex-shrink:0;gap:8px}
+.dlg-bar b{font-weight:400;font-size:12px;color:#e0e0e0}
+.dlg-bar .wbtn{margin-left:auto}
+.dlg-tabs{display:flex;background:var(--win);border-bottom:1px solid #333;flex-shrink:0}
+.dlg-tab{padding:5px 13px;font-size:11.5px;color:#969696;border-bottom:2px solid transparent}
+.dlg-tab:hover{color:#ddd}
+.dlg-tab.on{color:#fff;border-bottom-color:var(--accent)}
+.dlg-body{padding:14px 16px;overflow-y:auto;font-size:12px;line-height:1.65;color:#c8c8c8}
+.dlg-body h3{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#8a8a8a;font-weight:400;margin:14px 0 5px;padding-bottom:3px;border-bottom:1px solid #383838}
+.dlg-body h3:first-child{margin-top:0}
+.dlg-body p{margin:0 0 8px}
+.dlg-body code{font-family:var(--mono);font-size:11px;color:var(--key)}
+.dlg-body pre{background:var(--win);border:1px solid var(--border);border-radius:2px;padding:8px 10px;font-family:var(--mono);font-size:11px;line-height:1.6;color:#c8c8c8;overflow-x:auto;white-space:pre;margin:6px 0 10px}
+.dlg-body table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:10px}
+.dlg-body th{text-align:left;font-family:var(--mono);font-size:9.5px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:#7a7a7a;padding:4px 6px;border-bottom:1px solid #444}
+.dlg-body td{padding:5px 6px;border-bottom:1px solid #333;color:#b8b8b8;vertical-align:top}
+.dlg-body td:first-child{color:#e0e0e0}
+.about-head{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.about-head svg{width:40px;height:40px;flex-shrink:0}
+.about-name{font-size:16px;color:#f0f0f0}
+.about-sub{font-size:11.5px;color:#9a9a9a}
+.about-list{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}
+.about-list div{display:flex;gap:8px;font-size:11.5px}
+.about-list .k{width:118px;flex-shrink:0;color:#e0e0e0}
+.about-list .v{color:#9a9a9a}
+.tl-row{display:flex;gap:10px;font-size:11.5px;padding:2px 0}
+.tl-row b{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--key);width:34px;flex-shrink:0}
+.tl-row span{color:#a8a8a8}
+.faq-q{color:#e0e0e0;margin:10px 0 2px;font-weight:600}
+.faq-a{color:#9a9a9a;margin-bottom:8px}
+
+/* closed screen */
+.closed{position:fixed;inset:0;background:var(--desk);display:none;place-items:center;z-index:200}
+.closed.on{display:grid}
+.closed-box{text-align:center}
+.closed-box p{font-size:12px;color:#8a8a8a;margin-bottom:12px}
+.closed-box .btn{padding:0 18px}
+
+@media (max-width:900px){
+  .win{width:100vw;height:100vh;margin:0;border:none;border-radius:0}
+  .workspace{grid-template-columns:150px minmax(0,1fr) 252px}
+  .tb-doc{display:none}
+  .thead,.row{grid-template-columns:minmax(0,1fr) 54px 78px 14px}
+}
+@media (max-width:680px){
+  .workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+  .sidebar{border-right:none;border-bottom:1px solid #333}
+  .game-list-wrap{display:flex}
+  .games{display:flex;overflow-x:auto;padding:4px}
+  .game{width:auto;border-left:none;border-bottom:2px solid transparent}
+  .game.on{border-bottom-color:var(--accent)}
+  .side-foot{display:none}
+  .gen-pane{border-left:none;border-top:1px solid #333;max-height:46vh}
+  .tb-user{display:none}
+}
+</style>
+</head>
+<body>
+<div class="win" id="win">
+  <div class="titlebar" id="titlebar">
+    <svg class="tb-ico" viewBox="0 0 16 16" fill="none">
+      <rect x="1" y="1" width="14" height="14" rx="2" fill="#0078d4"/>
+      <path d="M4.5 11.5V4.5l7 7v-7" stroke="#fff" stroke-width="1.6" stroke-linecap="square"/>
+    </svg>
+    <span class="tb-name">Nullroot</span>
+    <span class="tb-ver">2.4.1</span>
+    <span class="tb-sep"></span>
+    <span class="tb-doc" id="tb-doc">Key Provisioning</span>
+    <div class="tb-right">
+      <span class="tb-user">guest@nullroot</span>
+      <button class="wbtn" id="btn-min" title="Minimize">
+        <svg viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor" stroke-width="1"/></svg>
+      </button>
+      <button class="wbtn" id="btn-max" title="Maximize">
+        <svg viewBox="0 0 10 10" fill="none"><rect x=".5" y=".5" width="9" height="9" stroke="currentColor" stroke-width="1"/></svg>
+      </button>
+      <button class="wbtn close" id="btn-close" title="Close">
+        <svg viewBox="0 0 10 10"><path d="m0 0 10 10M10 0 0 10" stroke="currentColor" stroke-width="1.1"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="menubar" id="menubar">
+    <div class="menu" data-menu>
+      <button class="menu-btn">File</button>
+      <div class="dd">
+        <button data-act="generate">Generate key<span>Ctrl+G</span></button>
+        <button data-act="copy">Copy output</button>
+        <button data-act="save">Save to vault</button>
+        <div class="sep"></div>
+        <button data-act="clear-vault">Clear vault</button>
+        <div class="sep"></div>
+        <button data-act="exit">Exit</button>
+      </div>
+    </div>
+    <div class="menu" data-menu>
+      <button class="menu-btn">Tools</button>
+      <div class="dd">
+        <button data-act="random">Random product</button>
+        <button data-act="vault-tab">Open vault</button>
+        <div class="sep"></div>
+        <button data-act="formats">Format reference</button>
+      </div>
+    </div>
+    <div class="menu" data-menu>
+      <button class="menu-btn">Help</button>
+      <div class="dd">
+        <button data-act="docs">Documentation</button>
+        <button data-act="about">About Nullroot</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <aside class="sidebar">
+      <div class="pane-head">Games <span id="game-count">10</span></div>
+      <input class="search" id="search" placeholder="Filter titles" autocomplete="off" spellcheck="false">
+      <div class="games" id="games"></div>
+      <div class="side-foot">
+        <div class="kv"><span>Session keys</span><b id="session-keys">0</b></div>
+        <div class="kv"><span>Mesh</span><b class="ok">14 / 14</b></div>
+        <div class="kv"><span>Latency</span><b>18 ms</b></div>
+      </div>
+    </aside>
+
+    <section class="list-pane">
+      <div class="list-head">
+        <b id="list-title">Roblox</b>
+        <span class="sub" id="list-sub">4 products</span>
+        <span class="spacer"></span>
+        <span class="hint">double-click to generate</span>
+      </div>
+      <div class="thead">
+        <span>Product</span><span>Tier</span><span>Profile</span><span></span>
+      </div>
+      <div class="rows" id="rows"></div>
+    </section>
+
+    <aside class="gen-pane">
+      <div class="ptabs">
+        <button class="ptab on" data-ptab="gen">Generator</button>
+        <button class="ptab" data-ptab="vault">Vault <span class="n" id="vault-n">0</span></button>
+      </div>
+
+      <div class="gen-body" id="gen-body">
+        <div class="frow"><span class="flabel">Product</span><div class="fval" id="g-product">—</div></div>
+        <div class="frow"><span class="flabel">Profile</span><div class="fval" id="g-profile">—</div></div>
+        <div class="frow"><span class="flabel">Format</span><div class="fval mono" id="g-format">—</div></div>
+        <div class="frow" id="g-hwid-row" style="display:none">
+          <span class="flabel">HWID</span>
+          <div class="hwidrow"><div class="fval mono" id="g-hwid">—</div><button class="tiny" id="regen-hwid" title="Regenerate HWID">New</button></div>
+        </div>
+        <div class="outbox" id="outbox">
+          <div class="out-empty" id="out-empty">No key generated</div>
+        </div>
+        <div class="btnrow">
+          <button class="btn primary" id="btn-generate">Generate</button>
+          <button class="btn" id="btn-copy" disabled>Copy</button>
+          <button class="btn" id="btn-save" disabled>Save</button>
+        </div>
+        <div class="meta"><span>Binding</span><b id="m-binding">—</b></div>
+        <div class="meta"><span>Expires</span><b id="m-expires">—</b></div>
+        <div class="meta"><span>Node</span><b id="m-node">phx-07</b></div>
+      </div>
+
+      <div class="vault-body" id="vault-body" style="display:none"></div>
+    </aside>
+  </div>
+
+  <div class="console" id="console">
+    <div class="con-head">
+      <b>OUTPUT</b>
+      <span class="spacer"></span>
+      <button class="cbtn" id="clear-log">CLEAR</button>
+      <button class="cbtn" id="toggle-log">HIDE</button>
+    </div>
+    <div class="log" id="log"></div>
+  </div>
+
+  <div class="statusbar">
+    <span id="status-msg">Ready</span>
+    <span class="spacer"></span>
+    <span id="st-node">phx-07</span>
+    <span id="st-products">41 products</span>
+    <span>v2.4.1</span>
+  </div>
+</div>
+
+<div class="backdrop" id="backdrop">
+  <div class="dlg" id="dlg"></div>
+</div>
+
+<div class="closed" id="closed">
+  <div class="closed-box">
+    <p>Nullroot has been closed.</p>
+    <button class="btn primary" id="relaunch">Launch Nullroot</button>
+  </div>
+</div>
+
+<script>
+/* Nullroot — catalogue data. Vendor names and auth formats are real; every key is synthetic. */
+
+var ICONS = {
+  roblox: '<path d="M4.6 7.2 16.8 4l2.6 9.7L7.2 17 4.6 7.2Z"/><path d="M9.2 9.6 14.6 8l1.2 4.3-5.4 1.6L9.2 9.6Z"/>',
+  minecraft: '<path d="M12 2.8 20.5 7v10L12 21.2 3.5 17V7L12 2.8Z"/><path d="M3.5 7 12 11.4 20.5 7M12 11.4v9.8"/>',
+  r6: '<path d="M12 2.6 20 5.4v6.2c0 4.6-3.3 8.4-8 9.8-4.7-1.4-8-5.2-8-9.8V5.4L12 2.6Z"/><path d="M14.4 8.6a3 3 0 1 0 .1 5.1"/><path d="M14.6 11.1h-3.2"/>',
+  cs2: '<circle cx="12" cy="12" r="7.4"/><path d="M12 2.6v4M12 17.4v4M2.6 12h4M17.4 12h4"/><circle cx="12" cy="12" r="1.4"/>',
+  valorant: '<path d="M4 4.2 11 19l2.2-4.6L7.4 4.2H4Z"/><path d="M20 4.2 13.6 18.6 11.4 19l8.6-14.8Z" opacity=".55"/><path d="M4 4.2 12 19l8-14.8"/>',
+  fortnite: '<path d="M13.4 2.8 6 13.4h4.6L8.8 21.2l8-11.2h-4.7l1.3-7.2Z"/>',
+  rust: '<circle cx="12" cy="12" r="3.1"/><path d="M12 2.4v3M12 18.6v3M2.4 12h3M18.6 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/><circle cx="12" cy="12" r="8.2"/>',
+  tarkov: '<path d="M12 2.8 20 5.6v6c0 4.5-3.2 8.2-8 9.6-4.8-1.4-8-5.1-8-9.6v-6L12 2.8Z"/><path d="M8.8 8.2h6.4M8.8 12h5.2M8.8 15.8h6.4M8.8 8.2v7.6"/>',
+  apex: '<path d="M12 2.6 21.4 21H2.6L12 2.6Z"/><path d="M12 11.6 16 20.4H8L12 11.6Z" opacity=".5"/>',
+  fivem: '<path d="M12 2.8 20.6 7.4v9.2L12 21.2 3.4 16.6V7.4L12 2.8Z"/><path d="M9.2 9.4h5.6l-3.4 3.2c1.8-.2 3 .9 3 2.4 0 1.7-1.4 2.8-3.4 2.8-1.4 0-2.6-.5-3.4-1.4"/>'
+};
+
+function icon(name) {
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name] || '') + '</svg>';
+}
+
+var GAMES = [
+  { id: 'roblox', name: 'Roblox', icon: 'roblox', accent: '#e06c8c', products: [
+    { id: 'potassium', vendor: 'Potassium', desc: 'Internal executor, kernel-level injection. Full sUNC.', auth: 'key', prefix: 'POT', groups: [5, 5, 5], tier: 'Lifetime', status: 'undetected' },
+    { id: 'wave', vendor: 'Wave', desc: 'Paid executor since Byfron. Surfaced UI, 100% sUNC.', auth: 'key', prefix: 'WAVE', groups: [4, 4, 4, 4], tier: 'Standard', status: 'undetected' },
+    { id: 'volt', vendor: 'Volt', desc: 'Formerly AWP.GG. Hyperion emulation, dashboard account.', auth: 'email', prefix: 'VOLT', groups: [4, 4, 4], tier: 'Pro', status: 'undetected' },
+    { id: 'delta', vendor: 'Delta', desc: 'Mobile executor for Android and iOS. 24-hour key rotation.', auth: 'key', prefix: 'DELTA', groups: [5, 5, 5], tier: 'Standard', status: 'undetected' }
+  ]},
+  { id: 'minecraft', name: 'Minecraft', icon: 'minecraft', accent: '#7ab87a', products: [
+    { id: 'corz', vendor: 'Corz', desc: 'DonutSMP client, 48 modules, launcher key redemption.', auth: 'key', prefix: 'CORZ', groups: [5, 5, 5], tier: 'Lifetime', status: 'undetected' },
+    { id: 'prestige', vendor: 'Prestige', desc: 'Ghost client for 1.21–26.2. Fabric mod and injector.', auth: 'cred', prefix: 'PRSTG', groups: [4, 4, 4], tier: 'Pro', status: 'undetected' },
+    { id: 'vape', vendor: 'Vape V4', desc: 'Long-standing ghost client. Hypixel presets, streamproof.', auth: 'hwid', prefix: 'VAPE', groups: [4, 4, 4, 4], tier: 'Pro', status: 'undetected' },
+    { id: 'rise', vendor: 'Rise', desc: 'Blatant client for 1.8.9 and 1.21. Practice and anarchy.', auth: 'cred', prefix: 'RISE', groups: [4, 4, 4], tier: 'Standard', status: 'updating' },
+    { id: 'dortware', vendor: 'Dortware', desc: 'Anarchy client. 2b2t configs, packet modules, no bloat.', auth: 'key', prefix: 'DORT', groups: [4, 4, 4, 4], tier: 'Standard', status: 'undetected' }
+  ]},
+  { id: 'r6', name: 'Rainbow Six Siege', icon: 'r6', accent: '#6fa8d4', products: [
+    { id: 'eclipse-r6', vendor: 'Eclipse', desc: 'External on its own hypervisor stack. Gadget ESP, spoofer.', auth: 'hwid', prefix: 'ECL', groups: [5, 5, 5], tier: 'Pro', status: 'undetected' },
+    { id: 'inferno', vendor: 'Inferno (Crusader)', desc: 'Legit flagship. Low-noise visuals, small-FOV aim.', auth: 'key', prefix: 'CRUSADER', groups: [4, 4, 4, 4], tier: 'Standard', status: 'undetected' },
+    { id: 'anomaly-r6', vendor: 'Anomaly', desc: 'Operator ability tracking, drone owner ESP, aim profiles.', auth: 'cred', prefix: 'ANOM', groups: [4, 4, 4], tier: 'Pro', status: 'undetected' },
+    { id: 'chams-r6', vendor: 'Chams', desc: 'Visuals only. Chams and player ESP, no aim assistance.', auth: 'key', prefix: 'CHAMS', groups: [4, 4, 4, 4], tier: 'Standard', status: 'updating' }
+  ]},
+  { id: 'cs2', name: 'Counter-Strike 2', icon: 'cs2', accent: '#d4b46f', products: [
+    { id: 'neverlose', vendor: 'Neverlose', desc: 'HvH resolver for 2026 desync, Lua API, weekly builds.', auth: 'invite', prefix: 'NL', groups: [5, 5, 5], tier: 'Pro', status: 'undetected' },
+    { id: 'gamesense', vendor: 'Gamesense', desc: 'Skeet. Invite-only, panel account, oldest name in the room.', auth: 'cred', prefix: 'SKEET', groups: [4, 4, 4], tier: 'Pro', status: 'undetected' },
+    { id: 'fatality', vendor: 'Fatality', desc: 'Rage and semirage. Strong skinchanger, stable driver.', auth: 'key', prefix: 'FATALITY', groups: [4, 4, 4], tier: 'Pro', status: 'undetected' },
+    { id: 'memesense', vendor: 'Memesense', desc: 'Cheap and complete. Popular with semirage players.', auth: 'key', prefix: 'MEME', groups: [4, 4, 4, 4], tier: 'Standard', status: 'undetected' }
+  ]},
+  { id: 'valorant', name: 'Valorant', icon: 'valorant', accent: '#d46f6f', products: [
+    { id: 'wosm', vendor: 'WOSM', desc: 'Humanised aimbot, full ESP, status gate before inject.', auth: 'key', prefix: 'WOSM', groups: [4, 4, 4, 4], tier: 'Standard', status: 'undetected' },
+    { id: 'nemesis-val', vendor: 'Nemesis', desc: 'Recoil control, mini radar, per-type colour control.', auth: 'cred', prefix: 'NEM', groups: [4, 4, 4], tier: 'Pro', status: 'undetected' },
+    { id: 'lunar-val', vendor: 'Lunar', desc: 'Secure Boot and HVCI compatible. Global client and WeGame.', auth: 'hwid', prefix: 'LUNAR', groups: [4, 4, 4, 4], tier: 'Pro', status: 'undetected' },
+    { id: 'eclipse-val', vendor: 'Eclipse', desc: 'Spike and ability ESP, web radar, streamproof overlay.', auth: 'key', prefix: 'ECLV', groups: [4, 4, 4, 4], tier: 'Standard', status: 'updating' }
+  ]},
+  { id: 'fortnite', name: 'Fortnite', icon: 'fortnite', accent: '#9d8cd4', products: [
+    { id: 'klar', vendor: 'Klar', desc: 'Silent aim, skeleton and vehicle ESP, built-in spoofer.', auth: 'hwid', prefix: 'KLAR', groups: [4, 4, 4, 4], tier: 'Pro', status: 'undetected' },
+    { id: 'skrim', vendor: 'Skrim.gg', desc: 'External, no install. Aimbot, triggerbot, no spread.', auth: 'key', prefix: 'SKRIM', groups: [4, 4, 4], tier: 'Standard', status: 'undetected' },
+    { id: 'disconnect-fn', vendor: 'Disconnect', desc: 'Per-weapon aim tabs, saved legit and rage configs.', auth: 'key', prefix: 'DISC', groups: [4, 4, 4, 4], tier: 'Standard', status: 'undetected' },
+    { id: 'ghost-fn', vendor: 'Ghost', desc: 'Humanised aim with target lock, rank and platform ESP.', auth: 'cred', prefix: 'GHOST', groups: [4, 4, 4], tier: 'Pro', status: 'undetected' }
+  ]},
+  { id: 'rust', name: 'Rust', icon: 'rust', accent: '#d48f5f', products: [
+    { id: 'disconnect-rust', vendor: 'Disconnect', desc: 'Anti-aim, fake lag, raid ESP, silent aim. Long track record.', auth: 'key', prefix: 'DISCR', groups: [4, 4, 4, 4], tier: 'Pro', status: 'undetected' },
+    { id: 'eclipse-rust', vendor: 'Eclipse', desc: 'Feature-rich external. Chams, world ESP, memory aim.', auth: 'hwid', prefix: 'ECLR', groups: [4, 4, 4, 4], tier: 'Pro', status: 'undetected' },
+    { id: 'ketamine', vendor: 'Ketamine', desc: 'Budget entry. Memory aimbot, silent aim, weapon mods.', auth: 'key', prefix: 'KET', groups: [4, 4, 4], tier: 'Standard', status: 'undetected' },
+    { id: 'mek', vendor: 'Mek', desc: 'Spider-man, fast loot, auto-mount shooting. 24H2 ready.', auth: 'key', prefix: 'MEK', groups: [4, 4, 4, 4], tier: 'Standard', status: 'updating' }
+  ]},
+  { id: 'tarkov', name: 'Escape from Tarkov', icon: 'tarkov', accent: '#8a97a8', products: [
+    { id: 'foxyz', vendor: 'Foxyz', desc: 'Full kit plus spoofer. Loot filters, boss and extract ESP.', auth: 'hwid', prefix: 'FOX', groups: [5, 5, 5], tier: 'Pro', status: 'undetected' },
+    { id: 'loom', vendor: 'Loom', desc: 'Best-value internal. Chams, container contents, quest items.', auth: 'key', prefix: 'LOOM', groups: [4, 4, 4, 4], tier: 'Standard', status: 'undetected' },
+    { id: 'phoenix-eft', vendor: 'Phoenix', desc: '50+ features. Aimbot, full ESP, loot filters, spoofer.', auth: 'cred', prefix: 'PHX', groups: [4, 4, 4], tier: 'Pro', status: 'undetected' },
+    { id: 'nextcheat', vendor: 'Nextcheat', desc: 'Internal with launcher spoofing. Quiet profile.', auth: 'key', prefix: 'NEXT', groups: [4, 4, 4, 4], tier: 'Standard', status: 'undetected' }
+  ]},
+  { id: 'apex', name: 'Apex Legends', icon: 'apex', accent: '#c47a9c', products: [
+    { id: 'nemesis-apex', vendor: 'Nemesis', desc: 'Humanised aim, loot ESP by rarity, auto grapple, tap strafe.', auth: 'cred', prefix: 'NEMA', groups: [4, 4, 4], tier: 'Pro', status: 'undetected' },
+    { id: 'ancient-apex', vendor: 'Ancient', desc: 'Safe-mode aimbot with RCS, HP and armour ESP, big radar.', auth: 'key', prefix: 'ANC', groups: [4, 4, 4, 4], tier: 'Standard', status: 'undetected' },
+    { id: 'xray', vendor: 'X-Ray', desc: 'Native rendering wallhack, zero FPS loss, capture-safe.', auth: 'hwid', prefix: 'XRAY', groups: [4, 4, 4, 4], tier: 'Pro', status: 'undetected' },
+    { id: 'hydra', vendor: 'Hydra', desc: 'Silent aim, full ESP and radar. Short menu, fast setup.', auth: 'key', prefix: 'HYDRA', groups: [4, 4, 4, 4], tier: 'Standard', status: 'updating' }
+  ]},
+  { id: 'fivem', name: 'FiveM / GTA V', icon: 'fivem', accent: '#6fb59a', products: [
+    { id: 'macho', vendor: 'Macho', desc: 'Silent aim with magic bullet, vehicle ESP, godmode, Lua.', auth: 'key', prefix: 'MACHO', groups: [4, 4, 4, 4], tier: 'Pro', status: 'undetected' },
+    { id: 'visuals', vendor: 'Visuals.gg', desc: 'Server-side AC bypass, money recovery, spawner, trolling.', auth: 'cred', prefix: 'VIS', groups: [4, 4, 4], tier: 'Pro', status: 'undetected' },
+    { id: 'susano', vendor: 'Susano', desc: 'Event monitor, resource tools, QBCore and ESX script hub.', auth: 'key', prefix: 'SUSA', groups: [4, 4, 4, 4], tier: 'Standard', status: 'undetected' }
+  ]}
+];
+
+/* Nullroot — application logic */
+(function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var B32 = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  var HEX = '0123456789ABCDEF';
+
+  var state = { game: 'roblox', product: null, query: '', vault: [], output: null, hwid: '', session: 0, tab: 'gen' };
+
+  /* ---------- helpers ---------- */
+  function rand(n) {
+    var a = new Uint32Array(1);
+    crypto.getRandomValues(a);
+    return a[0] % n;
+  }
+  function pick(a) { return a[rand(a.length)]; }
+  function seg(n, alpha) {
+    var s = '', a = alpha || B32;
+    for (var i = 0; i < n; i++) s += a[rand(a.length)];
+    return s;
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function maskOf(p) { return p.prefix + '-' + p.groups.map(function (g) { return 'X'.repeat(g); }).join('-'); }
+  function makeKey(p) { return p.prefix + '-' + p.groups.map(function (g) { return seg(g); }).join('-'); }
+  function makeHwid() { return [seg(4, HEX), seg(4, HEX), seg(4, HEX), seg(4, HEX)].join('-'); }
+  function makeInvite() { return 'NR-INV-' + seg(4, '0123456789') + '-' + seg(2); }
+
+  var ADJ = ['void', 'null', 'iron', 'lunar', 'quiet', 'hollow', 'rapid', 'silent', 'static', 'north', 'amber', 'cobalt', 'vanta', 'ghost', 'frost', 'ash', 'onyx', 'neon'];
+  var NOUN = ['walker', 'signal', 'circuit', 'harbor', 'vector', 'monolith', 'cipher', 'ember', 'drift', 'anchor', 'relay', 'kite', 'forge', 'spire', 'atlas', 'rune'];
+  function makeUser() { return pick(ADJ) + pick(NOUN) + '_' + String(rand(90) + 10); }
+  function makePass() {
+    var body = seg(11, 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789');
+    return body.slice(0, 4) + pick(['!', '#', '$', '%', '&', '?']) + body.slice(4, 9) + String(rand(90) + 10) + pick(['!', '@', '#', '*']);
+  }
+  function makeEmail() { return pick(ADJ).charAt(0) + '.' + pick(NOUN) + String(rand(900) + 10) + '@nullroot.dev'; }
+
+  function authLabel(p) {
+    return { key: 'LICENSE KEY', hwid: 'KEY + HWID', cred: 'ACCOUNT LOGIN', invite: 'INVITE + KEY', email: 'EMAIL LOGIN' }[p.auth];
+  }
+  function authShort(p) {
+    return { key: 'KEY', hwid: 'KEY+HWID', cred: 'LOGIN', invite: 'INVITE', email: 'EMAIL' }[p.auth];
+  }
+  function bindingOf(p) {
+    return { key: 'portable', hwid: 'hardware-locked', cred: 'account-bound', invite: 'invite-gated', email: 'account-bound' }[p.auth];
+  }
+  function formatOf(p) {
+    if (p.auth === 'cred') return 'username / password';
+    if (p.auth === 'email') return 'email / password';
+    if (p.auth === 'invite') return 'invite + license';
+    return maskOf(p);
+  }
+  function expiryFor(p) {
+    if (p.tier === 'Lifetime') return 'never';
+    var d = new Date();
+    d.setDate(d.getDate() + (p.tier === 'Pro' ? 30 : 7));
+    return d.toISOString().slice(0, 10);
+  }
+
+  function gameOf(id) {
+    return GAMES.filter(function (g) { return g.id === id; })[0];
+  }
+  function productOf(id) {
+    for (var i = 0; i < GAMES.length; i++) {
+      for (var j = 0; j < GAMES[i].products.length; j++) {
+        if (GAMES[i].products[j].id === id) return { game: GAMES[i], p: GAMES[i].products[j] };
+      }
+    }
+    return null;
+  }
+
+  /* ---------- payload ---------- */
+  function buildPayload(p) {
+    var o = { kind: authLabel(p), format: formatOf(p), binding: bindingOf(p), expires: expiryFor(p), node: 'phx-07', rows: [], secret: '', text: '' };
+    if (p.auth === 'key') {
+      o.secret = makeKey(p);
+      o.rows = [{ k: 'LICENSE KEY', v: o.secret }];
+    } else if (p.auth === 'hwid') {
+      o.secret = makeKey(p);
+      o.rows = [{ k: 'LICENSE KEY', v: o.secret }, { k: 'HWID', v: state.hwid }];
+    } else if (p.auth === 'cred') {
+      var u = makeUser(), pw = makePass();
+      o.secret = u;
+      o.rows = [{ k: 'USERNAME', v: u }, { k: 'PASSWORD', v: pw }];
+    } else if (p.auth === 'email') {
+      var em = makeEmail(), pw2 = makePass();
+      o.secret = em;
+      o.rows = [{ k: 'EMAIL', v: em }, { k: 'PASSWORD', v: pw2 }];
+    } else if (p.auth === 'invite') {
+      o.secret = makeKey(p);
+      o.rows = [{ k: 'INVITE CODE', v: makeInvite() }, { k: 'LICENSE KEY', v: o.secret }];
+    }
+    o.text = o.rows.map(function (r) { return r.k + ': ' + r.v; }).join('\n') + '\nFORMAT: ' + o.format;
+    return o;
+  }
+
+  /* ---------- console ---------- */
+  function stamp() {
+    return new Date().toLocaleTimeString('en-GB', { hour12: false });
+  }
+  function log(msg, cls) {
+    var el = document.createElement('div');
+    el.innerHTML = '<span class="t">[' + stamp() + ']</span> <span class="' + (cls || '') + '">' + esc(msg) + '</span>';
+    var box = $('#log');
+    box.appendChild(el);
+    while (box.children.length > 120) box.removeChild(box.firstChild);
+    box.scrollTop = box.scrollHeight;
+  }
+  function setStatus(msg) { $('#status-msg').textContent = msg; }
+
+  /* ---------- sidebar ---------- */
+  function renderGames() {
+    var q = state.query.toLowerCase();
+    var html = '';
+    GAMES.forEach(function (g) {
+      var hit = !q || g.name.toLowerCase().indexOf(q) > -1 || g.products.some(function (p) {
+        return (p.vendor + ' ' + p.desc).toLowerCase().indexOf(q) > -1;
+      });
+      if (!hit) return;
+      html += '<button class="game ' + (state.game === g.id ? 'on' : '') + '" data-game="' + g.id + '" style="--g:' + g.accent + '">' +
+        '<span class="gi">' + icon(g.icon) + '</span>' +
+        '<span class="gn">' + g.name + '</span>' +
+        '<span class="gc">' + g.products.length + '</span></button>';
+    });
+    $('#games').innerHTML = html || '<div class="empty-list">No titles match.</div>';
+  }
+
+  /* ---------- product table ---------- */
+  function currentGame() { return gameOf(state.game) || GAMES[0]; }
+
+  function renderRows() {
+    var g = currentGame();
+    $('#list-title').textContent = g.name;
+    $('#list-sub').textContent = g.products.length + ' products';
+    $('#tb-doc').textContent = 'Key Provisioning — ' + g.name;
+
+    $('#rows').innerHTML = g.products.map(function (p) {
+      var dot = p.status === 'updating' ? '<span class="dot warn" title="Updating"></span>' : '<span class="dot" title="Undetected"></span>';
+      return '<div class="row ' + (state.product === p.id ? 'on' : '') + '" data-id="' + p.id + '" style="--g:' + g.accent + '">' +
+        '<div class="r-name"><span class="r-ico">' + icon(g.icon) + '</span>' +
+          '<div class="r-txt"><div class="r-vendor">' + esc(p.vendor) + '</div><div class="r-desc">' + esc(p.desc) + '</div></div>' +
+        '</div>' +
+        '<div class="r-tier">' + p.tier + '</div>' +
+        '<div class="r-auth">' + authShort(p) + '</div>' +
+        '<div class="r-dot">' + dot + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  /* ---------- generator ---------- */
+  function renderGen() {
+    var found = state.product ? productOf(state.product) : null;
+    if (!found) {
+      $('#g-product').textContent = '—';
+      $('#g-profile').textContent = '—';
+      $('#g-format').textContent = '—';
+      $('#m-binding').textContent = '—';
+      $('#m-expires').textContent = '—';
+      return;
+    }
+    var p = found.p;
+    $('#g-product').textContent = p.vendor;
+    $('#g-profile').textContent = authLabel(p);
+    $('#g-format').textContent = formatOf(p);
+    $('#m-binding').textContent = bindingOf(p);
+    $('#m-expires').textContent = state.output ? state.output.expires : expiryFor(p);
+    $('#g-hwid-row').style.display = p.auth === 'hwid' ? 'flex' : 'none';
+    $('#g-hwid').textContent = state.hwid || '—';
+  }
+
+  function renderOutput() {
+    var box = $('#outbox');
+    if (!state.output) {
+      box.innerHTML = '<div class="out-empty">No key generated</div>';
+      $('#btn-copy').disabled = true;
+      $('#btn-save').disabled = true;
+      return;
+    }
+    box.innerHTML = state.output.rows.map(function (r) {
+      return '<div class="out-row"><span class="out-k">' + r.k + '</span><span class="out-v">' + esc(r.v) + '</span></div>';
+    }).join('');
+    $('#btn-copy').disabled = false;
+    $('#btn-save').disabled = false;
+  }
+
+  function selectProduct(id, silent) {
+    var found = productOf(id);
+    if (!found) return;
+    state.game = found.game.id;
+    state.product = id;
+    setTab('gen');
+    state.output = null;
+    state.hwid = found.p.auth === 'hwid' ? makeHwid() : '';
+    renderGames();
+    renderRows();
+    renderGen();
+    renderOutput();
+    $('#g-hwid').textContent = state.hwid || '—';
+    if (!silent) log('selected ' + found.p.vendor + ' (' + found.game.name + ')', 'dim');
+    setStatus('Ready');
+  }
+
+  function generate() {
+    var found = state.product ? productOf(state.product) : null;
+    if (!found) { log('no product selected', 'warn'); return; }
+    setTab('gen');
+    if (found.p.auth === 'hwid' && !state.hwid) state.hwid = makeHwid();
+    state.output = buildPayload(found.p);
+    state.session++;
+    $('#session-keys').textContent = state.session;
+    renderGen();
+    renderOutput();
+    var first = state.output.rows[0].v;
+    log('issued ' + found.p.vendor + ' — ' + first, 'key');
+    log('binding ' + bindingOf(found.p) + ' · expires ' + state.output.expires, 'dim');
+    setStatus('Key generated');
+  }
+
+  function copyOutput() {
+    if (!state.output) { log('nothing to copy', 'warn'); return; }
+    var text = state.output.text;
+    var done = function () {
+      log('copied to clipboard (' + state.output.rows.length + ' field' + (state.output.rows.length > 1 ? 's' : '') + ')', 'ok');
+      setStatus('Copied to clipboard');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { log('clipboard blocked by browser', 'warn'); }
+      ta.remove();
+    }
+  }
+
+  function saveOutput() {
+    if (!state.output) { log('nothing to save', 'warn'); return; }
+    var found = productOf(state.product);
+    var secret = state.output.rows.map(function (r) { return r.v; }).join(' · ');
+    if (state.vault.some(function (v) { return v.secret === secret; })) {
+      log('already in vault', 'warn');
+      return;
+    }
+    state.vault.unshift({
+      id: 'v' + Date.now() + rand(999),
+      vendor: found.p.vendor,
+      game: found.game.name,
+      kind: authShort(found.p),
+      secret: secret
+    });
+    state.vault = state.vault.slice(0, 40);
+    persistVault();
+    renderVault();
+    log('saved ' + found.p.vendor + ' to vault', 'ok');
+    setStatus('Saved to vault');
+  }
+
+  /* ---------- vault ---------- */
+  function persistVault() {
+    try { localStorage.setItem('nullroot.vault', JSON.stringify(state.vault)); } catch (e) {}
+  }
+  function loadVault() {
+    try {
+      var raw = localStorage.getItem('nullroot.vault');
+      if (raw) state.vault = JSON.parse(raw) || [];
+    } catch (e) { state.vault = []; }
+  }
+  function renderVault() {
+    $('#vault-n').textContent = state.vault.length;
+    var body = $('#vault-body');
+    if (!state.vault.length) {
+      body.innerHTML = '<div class="vempty">Vault is empty.<br>Generated keys saved here stay in this browser.</div>';
+      return;
+    }
+    body.innerHTML = state.vault.map(function (v) {
+      return '<div class="vitem" data-vid="' + v.id + '">' +
+        '<div class="vtop">' + esc(v.vendor) + '<span class="vk">' + v.kind + '</span></div>' +
+        '<div class="vsec">' + esc(v.secret) + '</div>' +
+        '<div class="vacts"><button class="tiny" data-vcopy="' + v.id + '">Copy</button>' +
+        '<button class="tiny danger" data-vdel="' + v.id + '">Delete</button></div>' +
+      '</div>';
+    }).join('');
+  }
+
+  /* ---------- tabs ---------- */
+  function setTab(tab) {
+    state.tab = tab;
+    $$('.ptab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-ptab') === tab); });
+    $('#gen-body').style.display = tab === 'gen' ? 'flex' : 'none';
+    $('#vault-body').style.display = tab === 'vault' ? 'flex' : 'none';
+  }
+
+  /* ---------- dialogs ---------- */
+  function showDialog(title, body) {
+    $('#dlg').innerHTML =
+      '<div class="dlg-bar"><b>' + title + '</b><button class="wbtn" data-dlg-close title="Close">' +
+      '<svg viewBox="0 0 10 10" width="10" height="10"><path d="m0 0 10 10M10 0 0 10" stroke="currentColor" stroke-width="1.1"/></svg></button></div>' +
+      '<div class="dlg-body">' + body + '</div>';
+    $('#backdrop').classList.add('on');
+  }
+  function closeDialog() { $('#backdrop').classList.remove('on'); }
+
+  var DOC_TABS = {
+    formats: '<h3>Auth profiles</h3><p>Vendors do not agree on what a licence is. Nullroot maps every product to one of five delivery profiles.</p>' +
+      '<table><thead><tr><th>Profile</th><th>Delivery</th><th>Example</th></tr></thead><tbody>' +
+      '<tr><td>License key</td><td>Paste into loader</td><td><code>CORZ-8KQ2M-XT4V9-PL7RN</code></td></tr>' +
+      '<tr><td>Key + HWID</td><td>Bound to machine</td><td><code>ECL-4RT8N-2WQ7K-9XZ3M</code></td></tr>' +
+      '<tr><td>Account login</td><td>Panel username / password</td><td><code>voidwalker_17</code></td></tr>' +
+      '<tr><td>Invite + key</td><td>Invite code then licence</td><td><code>NR-INV-8842-QX</code></td></tr>' +
+      '<tr><td>Email login</td><td>Vendor dashboard</td><td><code>k.reyes@nullroot.dev</code></td></tr>' +
+      '</tbody></table>' +
+      '<h3>Format notes</h3><p>Corz issues <code>CORZ-XXXXX-XXXXX-XXXXX</code> and redeems it in its launcher. Gamesense never issues a key — it issues a panel account. Neverlose gates access with an invite before the licence is checked.</p>',
+    api: '<h3>Provisioning API</h3><p>Issuance runs over <code>POST /v2/keys/provision</code>. The response envelope is stable; only <code>payload</code> changes per profile.</p>' +
+      '<pre>curl -X POST https://api.nullroot.dev/v2/keys/provision \\\n  -H "Authorization: Bearer nr_live_..." \\\n  -d \'{"vendor":"corz","tier":"lifetime","hwid":true}\'\n\n# 201 Created\n{\n  "key": "CORZ-8KQ2M-XT4V9-PL7RN",\n  "format": "CORZ-XXXXX-XXXXX-XXXXX",\n  "binding": "hwid",\n  "expires": null\n}</pre>' +
+      '<h3>Headers</h3><pre>X-Nullroot-Node: phx-07\nX-Nullroot-Latency: 18ms\nX-Nullroot-Format: "key+hwid"</pre>',
+    faq: '<h3>Frequently asked</h3>' +
+      '<div class="faq-q">Where do the keys live?</div><div class="faq-a">In this browser, in the vault tab. Nothing is transmitted anywhere — this build is a front-end demonstration of the format engine.</div>' +
+      '<div class="faq-q">Why does the format change per product?</div><div class="faq-a">Because the vendors differ. Corz takes a key, Prestige takes a panel login, Neverlose takes an invite first. The generator mirrors the vendor\'s own onboarding flow.</div>' +
+      '<div class="faq-q">Can a key be reissued?</div><div class="faq-a">Press Generate again. The previous value is discarded and a fresh one is minted against the same entitlement.</div>' +
+      '<div class="faq-q">Is the vault persistent?</div><div class="faq-a">Yes, in local storage. Delete entries individually or clear the whole vault from the File menu.</div>'
+  };
+
+  function openDocs(tab) {
+    var t = tab || 'formats';
+    var body =
+      '<div class="dlg-tabs">' +
+        ['formats', 'api', 'faq'].map(function (k) {
+          return '<button class="dlg-tab ' + (k === t ? 'on' : '') + '" data-dtab="' + k + '">' +
+            (k === 'formats' ? 'Formats' : k === 'api' ? 'API' : 'FAQ') + '</button>';
+        }).join('') +
+      '</div><div id="dlg-tab-body">' + DOC_TABS[t] + '</div>';
+    showDialog('Nullroot Help', body);
+    $('#dlg').setAttribute('data-docs', t);
+  }
+
+  function openAbout() {
+    showDialog('About Nullroot',
+      '<div class="about-head">' +
+        '<svg viewBox="0 0 40 40" fill="none"><rect x="2" y="2" width="36" height="36" rx="5" fill="#0078d4"/><path d="M11 29V11l18 18V11" stroke="#fff" stroke-width="3.2" stroke-linecap="square"/></svg>' +
+        '<div><div class="about-name">Nullroot</div><div class="about-sub">Key Provisioning Suite — version 2.4.1</div></div>' +
+      '</div>' +
+      '<p>Nullroot Systems LLC builds the licence layer behind software loaders: key generation, HWID binding, entitlement checks and revocation. Forty-one people across three time zones. The company has no sales team.</p>' +
+      '<h3>Company</h3>' +
+      '<div class="about-list">' +
+        '<div><span class="k">Headquarters</span><span class="v">Phoenix, Arizona — est. 2019</span></div>' +
+        '<div><span class="k">Offices</span><span class="v">Phoenix · Lisbon · Osaka</span></div>' +
+        '<div><span class="k">Catalogue</span><span class="v">40 products across 10 titles</span></div>' +
+        '<div><span class="k">Keys managed</span><span class="v">1,842,914</span></div>' +
+        '<div><span class="k">Uptime, 24 mo</span><span class="v">99.994%</span></div>' +
+      '</div>' +
+      '<h3>Leadership</h3>' +
+      '<div class="about-list">' +
+        '<div><span class="k">Mara Vance</span><span class="v">Co-founder / CEO — six years in anti-cheat QA before leaving to build the other side of it.</span></div>' +
+        '<div><span class="k">Rufus Okonkwo</span><span class="v">Co-founder / CTO — kernel developer. Wrote the first binding layer in a Lisbon hotel room.</span></div>' +
+        '<div><span class="k">Sena Lindqvist</span><span class="v">Head of Infrastructure — owns the node mesh and the pager.</span></div>' +
+        '<div><span class="k">Dae Kim</span><span class="v">Head of Signature Research — publishes the delta report every Tuesday, 04:00 KST.</span></div>' +
+      '</div>' +
+      '<h3>Timeline</h3>' +
+      '<div class="tl-row"><b>2019</b><span>Incorporated in Arizona. First HWID binding server shipped.</span></div>' +
+      '<div class="tl-row"><b>2021</b><span>Moved to fourteen regional nodes. Issue time 1.4s → 0.4s.</span></div>' +
+      '<div class="tl-row"><b>2023</b><span>Format engine adds account, invite and email profiles.</span></div>' +
+      '<div class="tl-row"><b>2025</b><span>Catalogue passes forty products across ten titles.</span></div>' +
+      '<div class="tl-row"><b>2026</b><span>v2.4.1 — offline vault, streamlined issuance.</span></div>' +
+      '<h3>Legal</h3><p>© 2026 Nullroot Systems LLC. Build 20261219. Fictional software; keys are generated locally and are not valid anywhere.</p>'
+    );
+  }
+
+  /* ---------- actions ---------- */
+  function doAction(act) {
+    if (act === 'generate') generate();
+    else if (act === 'copy') copyOutput();
+    else if (act === 'save') saveOutput();
+    else if (act === 'clear-vault') {
+      state.vault = [];
+      persistVault();
+      renderVault();
+      log('vault cleared', 'warn');
+      setStatus('Vault cleared');
+    }
+    else if (act === 'exit') {
+      $('#closed').classList.add('on');
+    }
+    else if (act === 'random') {
+      var g = pick(GAMES);
+      selectProduct(pick(g.products).id);
+      log('random product: ' + productOf(state.product).p.vendor, 'dim');
+    }
+    else if (act === 'vault-tab') setTab('vault');
+    else if (act === 'formats') openDocs('formats');
+    else if (act === 'docs') openDocs('formats');
+    else if (act === 'about') openAbout();
+  }
+
+  function closeMenus() {
+    $$('.menu').forEach(function (m) { m.classList.remove('open'); });
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener('click', function (e) {
+    var menuBtn = e.target.closest('.menu-btn');
+    if (menuBtn) {
+      var menu = menuBtn.parentElement;
+      var wasOpen = menu.classList.contains('open');
+      closeMenus();
+      if (!wasOpen) menu.classList.add('open');
+      return;
+    }
+    if (e.target.closest('.dd button')) {
+      var item = e.target.closest('.dd button');
+      closeMenus();
+      doAction(item.getAttribute('data-act'));
+      return;
+    }
+    if (!e.target.closest('.menu')) closeMenus();
+
+    var game = e.target.closest('[data-game]');
+    if (game) {
+      state.game = game.getAttribute('data-game');
+      state.product = null;
+      state.output = null;
+      renderGames(); renderRows(); renderGen(); renderOutput();
+      setStatus('Ready');
+      return;
+    }
+
+    var row = e.target.closest('.row');
+    if (row) {
+      selectProduct(row.getAttribute('data-id'));
+      return;
+    }
+
+    var ptab = e.target.closest('[data-ptab]');
+    if (ptab) { setTab(ptab.getAttribute('data-ptab')); return; }
+
+    if (e.target.closest('[data-dlg-close]') || e.target === $('#backdrop')) { closeDialog(); return; }
+
+    var dtab = e.target.closest('[data-dtab]');
+    if (dtab) {
+      var k = dtab.getAttribute('data-dtab');
+      $$('.dlg-tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-dtab') === k); });
+      $('#dlg-tab-body').innerHTML = DOC_TABS[k];
+      return;
+    }
+
+    var vcopy = e.target.closest('[data-vcopy]');
+    if (vcopy) {
+      var v1 = state.vault.filter(function (x) { return x.id === vcopy.getAttribute('data-vcopy'); })[0];
+      if (v1) {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v1.secret);
+        log('copied vault entry — ' + v1.vendor, 'ok');
+        setStatus('Copied to clipboard');
+      }
+      return;
+    }
+    var vdel = e.target.closest('[data-vdel]');
+    if (vdel) {
+      var vid = vdel.getAttribute('data-vdel');
+      var v2 = state.vault.filter(function (x) { return x.id === vid; })[0];
+      state.vault = state.vault.filter(function (x) { return x.id !== vid; });
+      persistVault(); renderVault();
+      log('deleted vault entry' + (v2 ? ' — ' + v2.vendor : ''), 'warn');
+      setStatus('Entry deleted');
+      return;
+    }
+  });
+
+  $('#rows').addEventListener('dblclick', function (e) {
+    var row = e.target.closest('.row');
+    if (row) { selectProduct(row.getAttribute('data-id'), true); generate(); }
+  });
+
+  $('#search').addEventListener('input', function (e) {
+    state.query = e.target.value.trim();
+    renderGames();
+  });
+
+  $('#btn-generate').addEventListener('click', generate);
+  $('#btn-copy').addEventListener('click', copyOutput);
+  $('#btn-save').addEventListener('click', saveOutput);
+  $('#regen-hwid').addEventListener('click', function () {
+    state.hwid = makeHwid();
+    $('#g-hwid').textContent = state.hwid;
+    log('hwid regenerated — ' + state.hwid, 'dim');
+    if (state.output && productOf(state.product).p.auth === 'hwid') {
+      state.output = buildPayload(productOf(state.product).p);
+      renderOutput();
+    }
+  });
+
+  $('#clear-log').addEventListener('click', function () {
+    $('#log').innerHTML = '';
+    log('output cleared', 'dim');
+  });
+  $('#toggle-log').addEventListener('click', function () {
+    var c = $('#console');
+    c.classList.toggle('collapsed');
+    this.textContent = c.classList.contains('collapsed') ? 'SHOW' : 'HIDE';
+  });
+
+  $('#btn-min').addEventListener('click', function (e) {
+    e.stopPropagation();
+    $('#win').classList.toggle('min');
+  });
+  $('#titlebar').addEventListener('click', function (e) {
+    if (e.target.closest('.wbtn')) return;
+    if ($('#win').classList.contains('min')) $('#win').classList.remove('min');
+  });
+  $('#btn-max').addEventListener('click', function (e) {
+    e.stopPropagation();
+    $('#win').classList.toggle('maxed');
+  });
+  $('#btn-close').addEventListener('click', function (e) {
+    e.stopPropagation();
+    $('#closed').classList.add('on');
+  });
+  $('#relaunch').addEventListener('click', function () {
+    $('#closed').classList.remove('on');
+    log('session restored', 'dim');
+    setStatus('Ready');
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      closeMenus();
+      closeDialog();
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'g') {
+      e.preventDefault();
+      generate();
+    }
+  });
+
+  /* ---------- init ---------- */
+  loadVault();
+  renderGames();
+  renderVault();
+  selectProduct('potassium', true);
+  $('#st-products').textContent = GAMES.reduce(function (n, g) { return n + g.products.length; }, 0) + ' products';
+  log('Nullroot 2.4.1 — session started', 'dim');
+  log('catalogue: ' + GAMES.reduce(function (n, g) { return n + g.products.length; }, 0) + ' products / ' + GAMES.length + ' titles', 'dim');
+  log('connected to phx-07 (18 ms)', 'ok');
+})();
+
+</script>
+</body>
+</html>
